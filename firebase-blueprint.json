@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user account and active shop role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 256 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "shop_admin", "staff"] },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["active", "disabled"] },
+        "permissions": { "type": "object" },
+        "inviteId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "shopId", "status", "permissions", "createdAt", "updatedAt"]
+    },
+    "ShopInvite": {
+      "title": "ShopInvite",
+      "description": "Pre-authorized staff or shop admin invitation keyed by deterministic email hex.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 256 },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["shop_admin", "staff"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "permissions": { "type": "object" },
+        "invitedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "accepted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "shopId", "role", "displayName", "permissions", "invitedBy", "status", "createdAt", "updatedAt"]
+    },
+    "Shop": {
+      "title": "Shop",
+      "description": "Registered grocery or provision store tenant with isolated settings and UPI/GST configuration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "ownerEmail": { "type": "string", "format": "email", "minLength": 3, "maxLength": 256 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "upiId": { "type": "string", "maxLength": 120 },
+        "upiMerchantName": { "type": "string", "maxLength": 120 },
+        "gstNumber": { "type": "string", "maxLength": 32 },
+        "defaultGstRate": { "type": "number" },
+        "defaultDiscountPercent": { "type": "number" },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "logoUrl": { "type": "string", "maxLength": 512 },
+        "invoicePrefix": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "invoiceFooter": { "type": "string", "maxLength": 240 },
+        "adminPin": { "type": "string", "maxLength": 12 },
+        "subscriptionPlan": { "type": "string", "enum": ["starter", "pro", "enterprise"] },
+        "subscriptionStatus": { "type": "string", "enum": ["active", "trial", "suspended"] },
+        "active": { "type": "boolean" },
+        "paymentMethods": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "ownerEmail", "ownerUid", "upiId", "defaultGstRate", "defaultDiscountPercent", "invoicePrefix", "subscriptionPlan", "subscriptionStatus", "active", "paymentMethods", "createdAt", "updatedAt"]
+    },
+    "ShopMember": {
+      "title": "ShopMember",
+      "description": "Shop-scoped RBAC membership record for instant permission enforcement and revocation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 256 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "shop_admin", "staff"] },
+        "permissions": { "type": "object" },
+        "inviteId": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "shopId", "email", "displayName", "role", "permissions", "active", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Shop inventory product with multi-barcode support, pricing, unit, and stock alerts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "primaryBarcode": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "barcodes": { "type": "array" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "stock": { "type": "number" },
+        "minStockAlert": { "type": "number" },
+        "unit": { "type": "string", "enum": ["pcs", "pack", "kg", "g", "L", "ml"] },
+        "allowDecimalQty": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 512 },
+        "supplierName": { "type": "string", "maxLength": 120 },
+        "expiryDate": { "type": "string", "maxLength": 32 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "shopId", "name", "sku", "primaryBarcode", "barcodes", "category", "purchasePrice", "sellingPrice", "taxRate", "stock", "minStockAlert", "unit", "allowDecimalQty", "active", "createdAt", "updatedAt"]
+    },
+    "BarcodeMapping": {
+      "title": "BarcodeMapping",
+      "description": "Unique barcode-to-product mapping per shop preventing duplicate barcode registration.",
+      "type": "object",
+      "properties": {
+        "barcode": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["barcode", "productId", "shopId", "createdAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Immutable billing invoice preserving historical product prices, taxes, discounts, and payment state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cashierUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "cashierName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "estimatedProfit": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "upi", "upi_qr", "card", "other"] },
+        "paymentStatus": { "type": "string", "enum": ["paid", "pending_verification", "failed"] },
+        "upiReference": { "type": "string", "maxLength": 128 },
+        "cashReceived": { "type": "number" },
+        "changeReturned": { "type": "number" },
+        "clientTxId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "syncedFromOffline": { "type": "boolean" },
+        "offlineTimestamp": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "invoiceNumber", "shopId", "cashierUid", "cashierName", "items", "subtotal", "taxAmount", "discountAmount", "grandTotal", "estimatedProfit", "paymentMethod", "paymentStatus", "clientTxId", "syncedFromOffline", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Ledger of stock purchases, sales deductions, supplier entries, and adjustments.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "type": { "type": "string", "enum": ["purchase", "sale", "adjustment", "return", "expired"] },
+        "quantityDelta": { "type": "number" },
+        "previousStock": { "type": "number" },
+        "newStock": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "supplierName": { "type": "string", "maxLength": 120 },
+        "supplierInvoice": { "type": "string", "maxLength": 64 },
+        "notes": { "type": "string", "maxLength": 240 },
+        "performedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "performedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "shopId", "productId", "productName", "type", "quantityDelta", "previousStock", "newStock", "performedByUid", "performedByName", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only security and operational audit trail for store actions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "actorRole": { "type": "string", "enum": ["super_admin", "shop_admin", "staff"] },
+        "action": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "targetType": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "shopId", "actorUid", "actorName", "actorRole", "action", "targetType", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User profiles and active shop/role bindings."
+    },
+    "/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/ShopInvite" },
+      "description": "Shop invitations keyed by deterministic lowercase email hex."
+    },
+    "/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/Shop" },
+      "description": "Multi-tenant provision store configuration and subscription status."
+    },
+    "/shops/{shopId}/members/{uid}": {
+      "schema": { "$ref": "#/entities/ShopMember" },
+      "description": "Active shop members for Master Gate access checks."
+    },
+    "/shops/{shopId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Shop-isolated inventory and barcode-linked products."
+    },
+    "/shops/{shopId}/barcodes/{barcodeCode}": {
+      "schema": { "$ref": "#/entities/BarcodeMapping" },
+      "description": "Unique barcode registry per shop."
+    },
+    "/shops/{shopId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Immutable customer invoices and payment statuses."
+    },
+    "/shops/{shopId}/stock_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Inventory restock, purchase, and sales stock movement ledger."
+    },
+    "/shops/{shopId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only operational and price-change audit logs."
+    }
+  }
+}

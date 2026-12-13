@@ -1,0 +1,6 @@
+{
+  "name": "MKN PROVISION STORE",
+  "description": "Smart grocery billing, camera barcode scanner, inventory management, offline POS synchronization, and multi-shop store platform for MKN PROVISION STORE.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
